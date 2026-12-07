@@ -4,6 +4,15 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
+current_container=""
+cleanup_current() {
+  if [[ -n "$current_container" ]]; then
+    docker rm -f "$current_container" >/dev/null 2>&1 || true
+    current_container=""
+  fi
+}
+trap cleanup_current EXIT
+
 verify_one() {
   local flavor="$1"
   local image="$2"
@@ -12,10 +21,7 @@ verify_one() {
   local password="fixture-password"
   local database="graphql_schema_test"
 
-  cleanup_one() {
-    docker rm -f "$name" >/dev/null 2>&1 || true
-  }
-  trap cleanup_one RETURN
+  current_container="$name"
 
   if [[ "$flavor" == "mysql" ]]; then
     docker run -d --name "$name"       -e MYSQL_ROOT_PASSWORD=root-fixture-password       -e MYSQL_DATABASE="$database"       -e MYSQL_USER="$user"       -e MYSQL_PASSWORD="$password"       -P "$image" >/dev/null
@@ -47,8 +53,7 @@ verify_one() {
   cargo test -p cargo-graphql-schema --test multi_backend_functional     mysql_or_mariadb_cli_generate_and_verify -- --ignored
   scripts/verify-seaorm.sh "$flavor"
 
-  cleanup_one
-  trap - RETURN
+  cleanup_current
   echo "${flavor} compatibility: PASS"
 }
 

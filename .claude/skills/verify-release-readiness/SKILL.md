@@ -2,7 +2,7 @@
 
 A release is ready only after:
 
-- `make verify` passes;
+- `make verify-full` (aliased as `make verify`) passes;
 - PostgreSQL, MySQL, MariaDB and SQLite fixtures pass;
 - actual SeaORM 2.0.4 compatibility passes for every supported backend;
 - `cargo package -p database-graphql-schema` and publish dry-run pass;

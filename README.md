@@ -210,10 +210,10 @@ Prerequisites: Rust 1.99.1, Docker for server-DB integration, and SeaORM CLI 2.0
 ```bash
 make bootstrap
 make verify-push
-make verify
+make verify-full   # alias: make verify
 ```
 
-`make verify-push` runs database-independent formatting, lint, tests, docs, package, and publish-dry-run gates. `make verify` additionally runs all supported DBMS compatibility and security/license gates.
+`make verify-push` (invoked by `.githooks/pre-push`) runs the fast pre-push gate: formatting, compile/typecheck, clippy, and unit/doc tests with parallelism capped at half the CPU cores (`VERIFY_JOBS`). `make verify-full` (aliased as `make verify`) additionally runs crate packaging, publish dry-run, all supported DBMS/SeaORM compatibility gates, and security/license checks.
 
 ## Documentation
 

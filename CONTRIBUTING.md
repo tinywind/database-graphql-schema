@@ -2,16 +2,16 @@
 
 Use Rust 1.99.1 as pinned by `rust-toolchain.toml`.
 
-Before pushing:
+Before pushing (fast formatting, compile/typecheck, clippy, and unit/doc test gate with capped parallelism; also run by `.githooks/pre-push`):
 
 ```bash
 make verify-push
 ```
 
-Before a release or any metadata/naming/type behavior change:
+Before a release or any metadata/naming/type behavior change (full gate including packaging, publish dry-run, all DBMS/SeaORM compatibility fixtures, and security/license checks):
 
 ```bash
-make verify
+make verify-full   # alias: make verify
 ```
 
 A new DBMS backend is accepted only with a synthetic integration fixture, deterministic generation tests, compiled CLI coverage, documented type semantics, and an ORM/codegen compatibility gate where applicable.

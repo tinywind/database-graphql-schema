@@ -2,13 +2,19 @@ SHELL := bash
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap hooks-install format format-check test test-databases test-postgres test-mysql-family test-sqlite security package publish-dry-run verify-push verify clean
+_DEFAULT_JOBS := $(shell n=$$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2); echo $$(( n > 1 ? n / 2 : 1 )))
+VERIFY_JOBS ?= $(_DEFAULT_JOBS)
+export CARGO_BUILD_JOBS ?= $(VERIFY_JOBS)
+export RUST_TEST_THREADS ?= $(VERIFY_JOBS)
+
+.PHONY: help bootstrap hooks-install format format-check test test-databases test-postgres test-mysql-family test-sqlite security package publish-dry-run verify-push verify-full verify clean
 
 help:
 	@printf '%s\n' \
 	  'make bootstrap       Fetch dependencies and install repository hooks' \
-	  'make verify-push     Run database-independent formatting/lint/test/doc/package gates' \
-	  'make verify          Run all DBMS, SeaORM, security and package gates' \
+	  'make verify-push     Run fast pre-push gate (fmt, check, clippy, unit/doc tests; capped parallelism)' \
+	  'make verify-full     Run full gate (verify-push, package, publish-dry-run, DBMS/SeaORM, security)' \
+	  'make verify          Alias of verify-full' \
 	  'make test-databases  Run PostgreSQL, MySQL, MariaDB and SQLite compatibility' \
 	  'make security        Run cargo-deny and cargo-audit'
 
@@ -59,12 +65,14 @@ verify-push: format-check
 	@cargo check --all-targets
 	@cargo clippy --all-targets --all-features -- -D warnings
 	@$(MAKE) test
+
+verify-full: verify-push
 	@$(MAKE) package
 	@$(MAKE) publish-dry-run
-
-verify: verify-push
 	@$(MAKE) test-databases
 	@$(MAKE) security
+
+verify: verify-full
 
 clean:
 	@cargo clean

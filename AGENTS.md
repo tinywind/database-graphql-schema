@@ -8,6 +8,6 @@ Preserve fail-closed invariants: explicit table includes, stale-rule failures, u
 
 The production implementation is Rust-only. Do not add Gradle/JVM/Node runtime dependencies or live DB access from build.rs. SeaORM and the legacy JVM generator are compatibility oracles only.
 
-Use Rust 1.99.1 and pinned dependency majors. Before push run `make verify-push`; before release or metadata/naming/type changes run `make verify`. Keep public fixtures synthetic. Never copy private application schemas, credentials, internal URLs or customer data into this repository.
+Use Rust 1.99.1 and pinned dependency majors. Before push run `make verify-push` (fast pre-push gate with capped parallelism; invoked by `.githooks/pre-push`); before release or metadata/naming/type changes run `make verify-full` (aliased as `make verify`). Keep public fixtures synthetic. Never copy private application schemas, credentials, internal URLs or customer data into this repository.
 
 Preserve unrelated work and never weaken tests to hide DBMS/ORM drift. Intentional differences require tests plus docs/compatibility.md updates.
